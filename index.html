@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch & Win Game</title>
+
+<style>
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #1e1e2f, #3a3a5a);
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 10px;
+    font-size: 5vw;
+}
+
+p{
+    font-size: 3.5vw;
+}
+
+#gameArea {
+    position: relative;
+    width: 100vw;
+    height: 85vh;
+}
+
+/* Ball */
+.ball {
+    width: 8vw;
+    height: 8vw;
+    background: red;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+}
+
+/* Basket */
+#basket {
+    width: 25vw;
+    height: 6vw;
+    background: yellow;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 10px;
+}
+
+/* Result screen */
+#resultScreen {
+    display: none;
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:black;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+#resultScreen img {
+    width: 60vw;
+    height: 60vw;
+}
+
+.bigText {
+    font-size: 5vw;
+    margin-top: 15px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🎯 Complete the Task & Win Big!</h1>
+<p>Catch 5 balls to unlock your premium reward 🏆</p>
+
+<div id="gameArea">
+    <div id="basket"></div>
+</div>
+
+<div id="resultScreen">
+    <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbzJyMmY4Mzl4dThkNjMxdHJpdnJvajlpYjI0Ym5heWpiNWYzdjMxeSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1LnQKc4eh8BP2/giphy.gif">
+    <div class="bigText">🔥 Premium Reward Unlocked 🔥</div>
+    <div class="bigText">😈 This is your reward!</div>
+</div>
+
+<script>
+let gameArea = document.getElementById("gameArea");
+let basket = document.getElementById("basket");
+let caught = 0;
+
+function moveBasket(x) {
+    basket.style.left = (x - basket.offsetWidth / 2) + "px";
+}
+
+document.addEventListener("mousemove", (e) => {
+    moveBasket(e.clientX);
+});
+
+document.addEventListener("touchmove", (e) => {
+    moveBasket(e.touches[0].clientX);
+});
+
+function createBall() {
+    let ball = document.createElement("div");
+    ball.classList.add("ball");
+
+    let x = Math.random() * (window.innerWidth - 50);
+    ball.style.left = x + "px";
+
+    gameArea.appendChild(ball);
+
+    let fall = setInterval(() => {
+        let top = ball.offsetTop;
+        ball.style.top = top + 6 + "px";
+
+        if (top > gameArea.offsetHeight - 80) {
+            let ballX = ball.offsetLeft;
+            let basketX = basket.offsetLeft;
+
+            if (ballX > basketX && ballX < basketX + basket.offsetWidth) {
+                caught++;
+            }
+
+            ball.remove();
+            clearInterval(fall);
+
+            if (caught >= 5) {
+                endGame();
+            }
+        }
+    }, 20);
+}
+
+let spawner = setInterval(createBall, 800);
+
+function endGame() {
+    clearInterval(spawner);
+    document.getElementById("resultScreen").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
